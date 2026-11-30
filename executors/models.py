@@ -1684,6 +1684,7 @@ class DefApiEndpoint(db.Model):
     api_endpoint_id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     api_endpoint = db.Column(db.Text)
     api_name = db.Column(db.Text)
+    route = db.Column(db.Text, nullable=True)
     parameters = db.Column(db.JSON)
     method = db.Column(db.Text)
     privilege_id = db.Column(db.Integer, db.ForeignKey('apps.def_privileges.privilege_id'))
@@ -1697,6 +1698,7 @@ class DefApiEndpoint(db.Model):
             'api_endpoint_id': self.api_endpoint_id,
             'api_endpoint': self.api_endpoint,
             'api_name': self.api_name,
+            'route': self.route,
             'parameters': self.parameters,
             'method': self.method,
             'privilege_id': self.privilege_id,

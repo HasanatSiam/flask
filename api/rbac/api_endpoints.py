@@ -25,6 +25,7 @@ def create_api_endpoint():
     try:
         api_endpoint = request.json.get('api_endpoint')
         api_name = request.json.get('api_name')
+        route = request.json.get('route')
         parameters = request.json.get('parameters')
         method = request.json.get('method')
         privilege_id = request.json.get('privilege_id')
@@ -63,6 +64,7 @@ def create_api_endpoint():
         new_api = DefApiEndpoint(
             api_endpoint=api_endpoint,
             api_name=api_name,
+            route=route,
             parameters=parameters,
             method=method,
             privilege_id=privilege_id,
@@ -185,6 +187,7 @@ def update_api_endpoint():
 
         row.api_endpoint = request.json.get('api_endpoint', row.api_endpoint)
         row.api_name = request.json.get('api_name', row.api_name)
+        row.route = request.json.get('route', row.route)
         row.parameters = request.json.get('parameters', row.parameters)
         row.method = request.json.get('method', row.method)
 
