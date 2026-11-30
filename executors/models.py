@@ -1739,6 +1739,7 @@ class DefApiEndpointRolesV(db.Model):
     api_endpoint_id = db.Column(db.Integer, primary_key=True)
     api_endpoint = db.Column(db.Text)
     method = db.Column(db.Text)
+    route = db.Column(db.Text)
     assigned_role_count = db.Column(db.Integer)
     assigned_roles = db.Column(JSONB)
     created_by = db.Column(db.Integer)
@@ -1751,6 +1752,7 @@ class DefApiEndpointRolesV(db.Model):
             'api_endpoint_id': self.api_endpoint_id,
             'api_endpoint': self.api_endpoint,
             'method': self.method,
+            'route': self.route,
             'assigned_role_count': self.assigned_role_count,
             'assigned_roles': self.assigned_roles or [],
             'created_by': self.created_by,
