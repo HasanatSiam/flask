@@ -26,11 +26,15 @@ from . import rbac_bp
 def get_api_endpoint_roles_view():
     try:
         api_endpoint_id = request.args.get("api_endpoint_id", type=int)
+        role_id = request.args.get("role_id", type=int)
 
         query = DefApiEndpointRolesV.query
 
         if api_endpoint_id is not None:
             query = query.filter(DefApiEndpointRolesV.api_endpoint_id == api_endpoint_id)
+
+        if role_id is not None:
+            query = query.filter(DefApiEndpointRolesV.assigned_roles.contains([{"role_id": role_id}]))
 
         search_term = request.args.get('api_endpoint', '').strip()
         if search_term:
