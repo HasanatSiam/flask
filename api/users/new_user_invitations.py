@@ -18,7 +18,10 @@ from executors.models import(DefUser,
                              DefRoles,
                              DefUserGrantedRole,
                              DefJobTitle,
-                             DefTenant)
+                             DefTenant,
+                             DefProcessExecution,
+                             DefProcessExecutionStep)
+from workflow_engine.tasks import resume_workflow_task
 
 from . import users_bp
 
@@ -366,6 +369,37 @@ def accept_invitation(encrypted_id):
                 db.session.add(new_role_mapping)
 
         db.session.commit()
+
+        # If this invitation was initiated by a paused workflow execution, resume it now
+        try:
+            workflow_execution_id = decoded.get("workflow_execution_id")
+            if not workflow_execution_id:
+                waiting_steps = DefProcessExecutionStep.query.filter_by(
+                    status="WAITING_ON_TASK"
+                ).order_by(DefProcessExecutionStep.execution_start_date.desc()).all()
+                for ws in waiting_steps:
+                    if isinstance(ws.result, dict) and ws.result.get("invitation_id") == user_invitation_id:
+                        workflow_execution_id = ws.def_process_execution_id
+                        break
+
+            if workflow_execution_id:
+                exec_rec = db.session.get(DefProcessExecution, int(workflow_execution_id))
+                if exec_rec and exec_rec.execution_status == "WAITING_ON_TASK":
+                    resume_workflow_task.delay(
+                        int(workflow_execution_id),
+                        {
+                            "status": "ACCEPTED",
+                            "invitation_id": user_invitation_id,
+                            "user_id": new_user.user_id,
+                            "user_name": new_user.user_name,
+                            "email": new_user.email_address,
+                            "recipient_email": new_user.email_address,
+                            "message": f"User '{new_user.user_name}' (ID: {new_user.user_id}) completed registration.",
+                        },
+                    )
+        except Exception as resume_err:
+            # Never fail user registration if workflow resume notification encounters an error
+            print(f"[accept_invitation] Failed to resume workflow for invitation {user_invitation_id}: {resume_err}")
 
         return jsonify({"message": "Invitation accepted, user created successfully", "user_id": new_user.user_id}), 201
 
