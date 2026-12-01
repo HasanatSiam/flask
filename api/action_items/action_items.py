@@ -496,7 +496,8 @@ def update_action_item_assignment_status(user_id, action_item_id):
             "user_id":        user_id
         }
 
-        if workflow_link:
+        normalized_status = str(data['status']).strip().upper()
+        if workflow_link and normalized_status not in ('NEW', 'IN_PROGRESS', 'IN PROGRESS', 'PENDING'):
             # Store the response data back on the link record
             workflow_link.response_data = {
                 "status":       data['status'],
