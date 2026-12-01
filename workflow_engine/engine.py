@@ -755,7 +755,9 @@ class WorkflowEngine:
             status=ExecutionStatus.WAITING_ON_TASK
         ).first()
         if step:
+            step.status = ExecutionStatus.COMPLETED
             step.result = task_result
+            step.execution_end_date = datetime.utcnow()
 
         # Update context
         context = dict(execution_record.input_data or {})

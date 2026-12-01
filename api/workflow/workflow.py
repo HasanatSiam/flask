@@ -143,13 +143,13 @@ def get_all_workflows():
 def delete_workflow():
     try:
         process_id = request.args.get('process_id')
-        process_name = request.args.get('process_name')
+        # process_name = request.args.get('process_name')
         
         workflow = None
         if process_id:
             workflow = DefProcess.query.get(process_id)
-        elif process_name:
-            workflow = DefProcess.query.filter_by(process_name=process_name).first()
+        # elif process_name:
+        #     workflow = DefProcess.query.filter_by(process_name=process_name).first()
             
         if not workflow:
             return jsonify({"error": "Workflow not found or missing identifiers"}), 404
