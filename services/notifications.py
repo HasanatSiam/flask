@@ -232,9 +232,10 @@ def create_action_item_with_notification(
     ))
 
     if notif_ok:
-        notif_row = db.session.get(DefNotifications, notif_id)
-        if notif_row is not None:
-            notif_row.action_item_id = action_item.action_item_id
+        db.session.execute(
+            db.text("UPDATE apps.def_notifications SET action_item_id = :aid WHERE notification_id = :nid"),
+            {"aid": action_item.action_item_id, "nid": notif_id},
+        )
 
     db.session.commit()
 
