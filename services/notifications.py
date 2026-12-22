@@ -165,3 +165,82 @@ def send_notification(
             "response": None,
             "error": str(e),
         }
+
+
+def create_action_item_with_notification(
+    *,
+    title: str,
+    description: str,
+    sender: int,
+    recipients: list[int],
+    execution_id: int,
+    node_id: str,
+) -> dict:
+    """
+    Create a notification first (satisfying def_action_items.notification_id FK),
+    then insert DefActionItem + assignments + DefExecutionActionItems, and
+    finally link def_notifications.action_item_id back to the new action item.
+    """
+    from executors.extensions import db
+    from executors.models import (
+        DefActionItem,
+        DefActionItemAssignment,
+        DefExecutionActionItems,
+        DefNotifications,
+    )
+
+    now = datetime.utcnow()
+    notif_id = str(uuid.uuid4())
+
+    notif_res = send_notification(
+        subject=title[:150],
+        body=description,
+        sender=int(sender),
+        recipients=[int(r) for r in recipients],
+        notification_type="ACTION ITEM",
+        notification_id=notif_id,
+    )
+    notif_ok = bool(notif_res.get("success"))
+
+    action_item = DefActionItem(
+        action_item_name=title[:150],
+        description=description,
+        notification_id=notif_id if notif_ok else None,
+        created_by=int(sender),
+        creation_date=now,
+        last_updated_by=int(sender),
+        last_update_date=now,
+    )
+    db.session.add(action_item)
+    db.session.flush()
+
+    for uid in recipients:
+        db.session.add(DefActionItemAssignment(
+            action_item_id=action_item.action_item_id,
+            user_id=int(uid),
+            status="NEW",
+            created_by=int(sender),
+            last_updated_by=int(sender),
+        ))
+
+    db.session.add(DefExecutionActionItems(
+        execution_id=int(execution_id),
+        action_item_id=action_item.action_item_id,
+        node_id=str(node_id),
+        created_by=int(sender),
+        last_updated_by=int(sender),
+    ))
+
+    if notif_ok:
+        notif_row = db.session.get(DefNotifications, notif_id)
+        if notif_row is not None:
+            notif_row.action_item_id = action_item.action_item_id
+
+    db.session.commit()
+
+    return {
+        "action_item_id": action_item.action_item_id,
+        "notification_id": notif_id if notif_ok else None,
+        "notification_sent": notif_ok,
+        "notification_error": notif_res.get("error"),
+    }
