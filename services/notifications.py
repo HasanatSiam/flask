@@ -97,12 +97,13 @@ def send_notification(
     body: str,
     sender: int,
     recipients: list,
-    notification_type: str = "NOTIFICATION",
+    notification_type: str = "ACTION ITEM",
     action_item_id: int = None,
     alert_id: int = None,
     involved_users: list = None,
     parent_notification_id: str = None,
     status: str = "SENT",
+    notification_id: str = None,
 ) -> dict:
     """
     Send a notification through the Node.js Notifications API.
@@ -112,7 +113,7 @@ def send_notification(
        "response": dict|str|None, "error": str|None}
     Never raises — callers can decide how to handle failures.
     """
-    notification_id = str(uuid.uuid4())
+    notification_id = notification_id or str(uuid.uuid4())
     sender_id = int(sender)
     recipient_ids = _unique_ints(recipients)
     involved = _unique_ints(involved_users) or _unique_ints([sender_id] + recipient_ids)
